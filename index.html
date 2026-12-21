@@ -1,1100 +1,241 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Tobias Chan — robotics, reinforcement learning, hardware prototypes, and research papers." />
-  <title>Tobias Chan</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2315263b'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23f3efe8'%3ETC%3C/text%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #f3efe8;
-      --bg-deep: #ebe6dc;
-      --surface: #fffcf7;
-      --ink: #15263b;
-      --text: #1d2430;
-      --muted: #5d6573;
-      --line: #d8d0c4;
-      --accent: #1f4a73;
-      --accent-hover: #163655;
-      --brass: #9a7b4f;
-      --soft: #e7eef5;
-      --draft: #7a5420;
-      --draft-bg: #f4ead6;
-      --accepted: #1d4a36;
-      --accepted-bg: #e4efe8;
-      --radius: 10px;
-      --shadow: 0 10px 28px rgba(21, 38, 59, 0.06);
-      --shadow-hover: 0 16px 36px rgba(21, 38, 59, 0.1);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-padding-top: 72px;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background:
-        radial-gradient(900px 420px at 8% -8%, rgba(31, 74, 115, 0.07), transparent 55%),
-        radial-gradient(700px 360px at 100% 0%, rgba(154, 123, 79, 0.08), transparent 50%),
-        var(--bg);
-      color: var(--text);
-      font-family: "IBM Plex Sans", sans-serif;
-      line-height: 1.65;
-      scroll-behavior: smooth;
-    }
-
-    a {
-      color: var(--accent);
-      text-decoration: none;
-      background-image: linear-gradient(var(--brass), var(--brass));
-      background-position: 0 100%;
-      background-repeat: no-repeat;
-      background-size: 100% 1px;
-    }
-
-    a:hover {
-      color: var(--accent-hover);
-      background-size: 100% 2px;
-    }
-
-    .container {
-      width: min(1040px, 90vw);
-      margin: 0 auto;
-    }
-
-    .top-nav {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--ink);
-      border-bottom: 1px solid rgba(154, 123, 79, 0.35);
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 0;
-      gap: 20px;
-    }
-
-    .brand {
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 600;
-      font-size: 1.12rem;
-      color: #f3efe8;
-      text-decoration: none;
-      background: none;
-      letter-spacing: 0.01em;
-    }
-
-    .brand:hover {
-      color: #fff;
-      background: none;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 22px;
-      flex-wrap: wrap;
-      font-size: 0.86rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .nav-links a {
-      color: rgba(243, 239, 232, 0.78);
-      text-decoration: none;
-      background: none;
-    }
-
-    .nav-links a:hover {
-      color: #f3efe8;
-      background: none;
-    }
-
-    header.hero {
-      padding: 72px 0 48px;
-    }
-
-    .hero-kicker {
-      margin: 0 0 14px;
-      color: var(--brass);
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      max-width: 16ch;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(2.35rem, 5.4vw, 3.5rem);
-      font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-    }
-
-    .hero-rule {
-      width: 72px;
-      height: 2px;
-      margin: 22px 0 0;
-      background: var(--brass);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-      gap: 36px;
-      align-items: end;
-      margin-top: 22px;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 1.08rem;
-    }
-
-    .hero-meta {
-      margin: 0;
-      padding: 16px 18px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: rgba(255, 252, 247, 0.7);
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .hero-meta strong {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--ink);
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    section {
-      padding: 56px 0 4px;
-    }
-
-    .section-head {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 14px 18px;
-      align-items: baseline;
-      margin-bottom: 24px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .section-index {
-      color: var(--brass);
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-    }
-
-    .section-title {
-      margin: 0;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 1.7rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .section-note {
-      grid-column: 2;
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.96rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card + .card {
-      margin-top: 18px;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-      border-color: #cfc6b8;
-    }
-
-    .card.featured {
-      border-left: 3px solid var(--ink);
-    }
-
-    .card h3 {
-      margin: 0 0 8px;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 1.28rem;
-      font-weight: 600;
-      line-height: 1.3;
-      color: var(--ink);
-    }
-
-    .card p {
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-
-    .project-kicker {
-      margin: 0 0 8px;
-      color: var(--brass);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-
-    .feature-list {
-      margin: 0 0 12px;
-      padding-left: 1.15rem;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .feature-list li + li {
-      margin-top: 4px;
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
-
-    .tag {
-      display: inline-block;
-      padding: 3px 9px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--accent);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-    }
-
-    .tag.draft {
-      background: var(--draft-bg);
-      border-color: #e4d4b4;
-      color: var(--draft);
-    }
-
-    .tag.accepted {
-      background: var(--accepted-bg);
-      border-color: #c9ddd2;
-      color: var(--accepted);
-    }
-
-    .tag.ongoing {
-      background: #e8eef6;
-      border-color: #c5d2e4;
-      color: #1f4a73;
-    }
-
-    .link-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 7px;
-    }
-
-    .link-list li {
-      font-size: 0.95rem;
-    }
-
-    .muted-note {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .project-feature {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 26px;
-      align-items: start;
-    }
-
-    .project-copy p:last-child,
-    .project-copy .link-list:last-child {
-      margin-bottom: 0;
-    }
-
-    .media-link {
-      display: block;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--bg-deep);
-      background-image: none;
-    }
-
-    .media-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 280px;
-      object-fit: cover;
-    }
-
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 14px 0 12px;
-    }
-
-    .video-feature {
-      margin: 14px 0 8px;
-    }
-
-    .video-feature .video-frame {
-      width: 100%;
-      max-height: 520px;
-    }
-
-    .video-panel {
-      margin: 0;
-      min-width: 0;
-    }
-
-    .video-frame {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: #111;
-      object-fit: contain;
-    }
-
-    .video-panel figcaption,
-    .carousel-caption {
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin-top: 8px;
-    }
-
-    .carousel {
-      margin: 0;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--surface);
-      overflow: hidden;
-    }
-
-    .carousel-track-wrap {
-      overflow: hidden;
-    }
-
-    .carousel-track {
-      display: flex;
-      transition: transform 360ms ease;
-    }
-
-    .carousel-slide {
-      flex: 0 0 100%;
-      margin: 0;
-    }
-
-    .carousel-slide img {
-      display: block;
-      width: 100%;
-      height: min(48vw, 320px);
-      object-fit: contain;
-      background: var(--bg-deep);
-      cursor: zoom-in;
-    }
-
-    .carousel-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border-top: 1px solid var(--line);
-      background: #faf7f1;
-    }
-
-    .carousel-btn {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .carousel-btn:hover {
-      border-color: var(--ink);
-    }
-
-    .carousel-status {
-      color: var(--muted);
-      font-size: 0.82rem;
-      letter-spacing: 0.04em;
-    }
-
-    .paper-entry {
-      padding-bottom: 4px;
-    }
-
-    .paper-meta {
-      margin: 0 0 8px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      font-style: italic;
-      font-family: "Newsreader", Georgia, serif;
-    }
-
-    .compact-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin: 18px 0;
-    }
-
-    .compact-grid .card {
-      margin-top: 0;
-      height: 100%;
-    }
-
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(15, 24, 38, 0.82);
-      padding: 18px;
-    }
-
-    .lightbox.is-open {
-      display: flex;
-    }
-
-    .lightbox-content {
-      width: min(1100px, 96vw);
-      height: min(90vh, 860px);
-      border-radius: var(--radius);
-      border: 1px solid rgba(243, 239, 232, 0.18);
-      background: var(--surface);
-      display: grid;
-      grid-template-rows: auto 1fr;
-      overflow: hidden;
-    }
-
-    .lightbox-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .lightbox-close {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 12px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .lightbox-image-wrap {
-      display: grid;
-      place-items: center;
-      padding: 12px;
-      overflow: auto;
-      background: var(--bg-deep);
-    }
-
-    .lightbox-image {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-    }
-
-    footer {
-      margin-top: 64px;
-      padding: 32px 0 40px;
-      background: var(--ink);
-      color: rgba(243, 239, 232, 0.78);
-      font-size: 0.95rem;
-    }
-
-    footer .container {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    footer p {
-      margin: 0;
-    }
-
-    footer strong {
-      color: #f3efe8;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
-
-    footer a {
-      color: #f3efe8;
-      background-image: linear-gradient(rgba(154, 123, 79, 0.9), rgba(154, 123, 79, 0.9));
-    }
-
-    @media (max-width: 800px) {
-      .hero-grid,
-      .project-feature,
-      .compact-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .section-head,
-      .section-note {
-        grid-template-columns: 1fr;
-        grid-column: 1;
-      }
-
-      .video-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .nav-inner {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      h1 {
-        max-width: none;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tobias Chan, robotics graduate student at the University of Maryland. Research on video understanding, robot manipulation, sensing and control.">
+<title>Tobias Chan | Robotics and machine learning</title>
+<style>
+:root { --ink: #182524; --copy: #34413f; --note: #576560; --link: #00645c; --rule: #d7ded9; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; }
+body { margin: 0 auto; padding: 0 42px; max-width: 1132px; color: var(--copy); background: #fdfdfb; font: 16px/1.58 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+h1, h2, h3, p, ul, figure { margin: 0; }
+h1, h2, h3 { color: var(--ink); text-wrap: balance; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.029em; line-height: 1.13; }
+h1 { font-size: clamp(42px, 5.3vw, 60px); }
+h2 { font-size: clamp(27px, 3vw, 33px); }
+h3 { font-size: 19px; font-weight: 600; line-height: 1.35; letter-spacing: -.016em; }
+p + p, h3 + p, .links { margin-top: 10px; }
+a, button { color: var(--link); text-decoration-line: underline; text-decoration-color: #99bfb7; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+a:hover, button:hover { color: #091e1a; text-decoration-color: currentColor; }
+a:focus-visible, button:focus-visible, video:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.small, figcaption, .links, nav, footer { font-size: 14px; }
+.small, figcaption { color: var(--note); }
+nav, .links, footer, .title, .chapters { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 21px; }
+.title, footer { justify-content: space-between; }
+nav { gap: 8px 27px; font-size: 15px; }
+nav a { text-decoration: none; color: var(--ink); }
+nav a:last-child, nav a:hover { color: var(--link); text-decoration: underline; }
+header { padding: 56px 0 36px; }
+.bio { max-width: 790px; font-size: 19px; line-height: 1.53; margin: 20px 0 16px; }
+header .links { font-size: 15px; }
+section, .feature, footer { border-top: 1px solid var(--rule); padding: 40px 0; }
+.feature { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px 45px; align-items: center; }
+.feature .context { font-size: 14px; margin: 0 0 10px; color: var(--note); }
+.feature h2 { margin-bottom: 14px; }
+.feature .links { margin-top: 14px; }
+video, img { display: block; width: 100%; height: auto; }
+video { background: #17201e; }
+.feature video { aspect-ratio: 16/9; }
+.chapters { margin-top: 9px; gap: 4px 19px; }
+button { padding: 5px 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; }
+.chapters span { color: var(--note); margin-right: 4px; }
+section { display: grid; grid-template-columns: 22% minmax(0,1fr); gap: 22px; }
+.list > article + article { border-top: 1px solid var(--rule); padding-top: 26px; margin-top: 26px; }
+.list p { max-width: 75ch; }
+.list h3 + p.small { margin-top: 4px; }
+.pair { display: grid; grid-template-columns: minmax(0,1fr) 37%; gap: 24px; align-items: start; }
+.pair video, .double video { aspect-ratio: 16/9; object-fit: contain; }
+figcaption { margin-top: 6px; line-height: 1.4; }
+.double, .screens { display: grid; gap: 15px; margin-top: 17px; grid-template-columns: 1fr 1fr; }
+.screens { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.screens img, .double img { border: 1px solid var(--rule); }
+.screens img { aspect-ratio: 3/2; object-fit: cover; object-position: top; }
+.papers h3 { font-size: 17px; font-weight: 550; text-wrap: pretty; }
+.papers .links { gap: 6px 17px; margin-top: 7px; }
+.papers .list > article + article { margin-top: 18px; padding-top: 18px; }
+footer { color: var(--note); padding: 23px 0 40px; }
+.skip { position:absolute; top:-80px; }
+.skip:focus { top: 8px; }
+@media (max-width: 930px) {
+  .feature { grid-template-columns: 1.15fr 1fr; gap: 22px 27px; }
+  section { grid-template-columns: 19% minmax(0,1fr); }
+  body { padding: 0 32px; }
+  .chapters { column-gap: 14px; }
+}
+@media (max-width: 780px) {
+  header { padding: 32px 0 26px; }
+  .title { gap: 14px; }
+  nav { column-gap: 20px; }
+  .bio { font-size: 17px; margin: 18px 0 10px; }
+  .feature, section { grid-template-columns: 1fr; padding: 30px 0; }
+  .feature { align-items: start; gap: 17px; }
+  .feature .context { margin-bottom: 7px; }
+  .feature h2 { margin-bottom: 9px; }
+  h2 { font-size: 29px; }
+  .feature video { width: 100%; }
+}
+@media (max-width: 550px) {
+  body { padding: 0 21px; font-size: 15.5px; }
+  nav { font-size: 14px; gap: 6px 18px; }
+  .pair, .double { grid-template-columns: 1fr; gap: 16px; }
+  .chapters { column-gap: 15px; }
+  footer { gap: 8px 17px; }
+  .screens { gap: 8px; }
+}
+</style>
 </head>
-<body>
-  <nav class="top-nav">
-    <div class="container nav-inner">
-      <a class="brand" href="#top">Tobias Chan</a>
-      <div class="nav-links">
-        <a href="#publication">Publication</a>
-        <a href="#colonnavi">ColonNavi</a>
-        <a href="#projects">Projects</a>
-        <a href="#papers">Papers</a>
-        <a href="#contact">Contact</a>
-      </div>
-    </div>
-  </nav>
-
-  <header class="hero container" id="top">
-    <p class="hero-kicker">Portfolio</p>
-    <h1>Robotics, reinforcement learning, and hardware.</h1>
-    <div class="hero-rule"></div>
-    <div class="hero-grid">
-      <p class="subtitle">
-        Selected prototypes, simulation work, and research write-ups. I work on control, perception, and applied ML systems that have to hold up outside a demo.
-      </p>
-      <p class="hero-meta">
-        <strong>Contact</strong>
-        <a href="mailto:tchan614&#64;umd.edu">tchan614&#64;umd.edu</a>
-      </p>
-    </div>
-  </header>
-
-  <main class="container">
-    <section id="publication">
-      <div class="section-head">
-        <span class="section-index">01</span>
-        <h2 class="section-title">Publication</h2>
-        <p class="section-note">Peer-reviewed venue acceptance. Draft PDFs live under <a href="#papers">Papers</a>.</p>
-      </div>
-      <article class="card featured">
-        <p class="project-kicker">IEEE ICCA 2026</p>
-        <h3>LeCal @ IEEE ICCA 2026</h3>
-        <p>
-          <em>LeCal: Latency-Aware Dataset Curation and Alignment</em> was accepted for oral presentation at the 20th IEEE International Conference on Control &amp; Automation (ICCA 2026) and will appear in the conference proceedings.
-        </p>
-        <div class="tag-row">
-          <span class="tag accepted">Accepted</span>
-          <span class="tag">Oral presentation</span>
-          <span class="tag">IEEE ICCA 2026</span>
-        </div>
-        <ul class="link-list">
-          <li><a href="#paper-lecal">Draft manuscript and project links</a></li>
-          <li><a href="https://www.ieeeicca.org/" target="_blank" rel="noopener noreferrer">ICCA 2026 conference website</a></li>
-        </ul>
-      </article>
-    </section>
-
-    <section id="colonnavi">
-      <div class="section-head">
-        <span class="section-index">02</span>
-        <h2 class="section-title">ColonNavi</h2>
-        <p class="section-note">Ongoing research collaboration with CUHK PhD researchers on autonomous magnetic capsule endoscopy.</p>
-      </div>
-      <article class="card featured">
-        <p class="project-kicker">Ongoing collaboration · CUHK</p>
-        <h3>Lumen-bearing navigation for magnetic capsule endoscopes</h3>
-        <p>
-          ColonNavi is software for navigating a magnetic capsule endoscope through a colon phantom without a human telling it where to look or when to push. From camera frames and magnetic action data, the stack decides which way the forward lumen is, what to do when that lumen leaves the camera frame, and whether the capsule is actually moving or stalled against the wall.
-        </p>
-        <p>
-          The work is not global localization. It is camera-frame “where next,” plus safe recovery when vision or traction fails. The intended contributions are geometry-supervised lumen bearings (a centerline lookahead point, not a click on the darkest hole), belief-style out-of-frame search that refuses a rear opening as “forward,” and traction estimates from visual motion versus commanded magnet action so stall recovery never raises force.
-        </p>
-        <div class="tag-row">
-          <span class="tag ongoing">Ongoing</span>
-          <span class="tag">CUHK collaboration</span>
-          <span class="tag">Capsule endoscopy</span>
-          <span class="tag">Lumen navigation</span>
-          <span class="tag">Magnetic actuation</span>
-        </div>
-        <figure class="video-panel video-feature">
-          <video class="video-frame" controls preload="metadata" playsinline>
-            <source src="media/colon/lumen_follow_demo.mp4" type="video/mp4" />
-            <a href="media/colon/lumen_follow_demo.mp4">Open lumen-follow demo video</a>
-          </video>
-          <figcaption>Lumen-follow overlay on collected colon-phantom video. Training-free darkest-region tracker used for demonstration; closed-loop magnetic navigation on the physical phantom is still ahead.</figcaption>
-        </figure>
-        <p class="muted-note">
-          Current status: working perception / traction / policy stack, synthetic validation, and this real-video demo. Physical closed-loop phantom trials have not been run yet.
-        </p>
-      </article>
-    </section>
-
-    <section id="projects">
-      <div class="section-head">
-        <span class="section-index">03</span>
-        <h2 class="section-title">Projects</h2>
-        <p class="section-note">Hardware, simulation, and a hosted clinical demo.</p>
-      </div>
-
-      <article class="card project-feature featured">
-        <div class="project-copy">
-          <p class="project-kicker">Clinical decision-support</p>
-          <h3>ocsina</h3>
-          <p>
-            OCT-based clinical decision-support prototype. Routine retinal scans are turned into biomarker summaries, risk flags, and clinician-facing reports for neurology workflows, starting with multiple sclerosis.
-          </p>
-          <ul class="feature-list">
-            <li>Vendor-aware DICOM parsing for Heidelberg Spectralis and Zeiss Cirrus.</li>
-            <li>Age-aware normative comparison, bilateral inter-eye analysis, and rules-based risk reporting.</li>
-            <li>PDF, JSON, and CSV export for expert review.</li>
-          </ul>
-          <div class="tag-row">
-            <span class="tag">OCT</span>
-            <span class="tag">Clinical workflow</span>
-            <span class="tag">DICOM</span>
-          </div>
-          <ul class="link-list">
-            <li><a href="https://ocsina.com" target="_blank" rel="noopener noreferrer">Live demo: ocsina.com</a></li>
-          </ul>
-        </div>
-        <div class="carousel" data-carousel>
-          <div class="carousel-track-wrap">
-            <div class="carousel-track">
-              <figure class="carousel-slide">
-                <img src="media/Ocsina/website_demo1.png" alt="ocsina OCT upload workflow screenshot" loading="lazy" />
-              </figure>
-              <figure class="carousel-slide">
-                <img src="media/Ocsina/website_demo2.png" alt="ocsina export workflow screenshot" loading="lazy" />
-              </figure>
-              <figure class="carousel-slide">
-                <img src="media/Ocsina/retinasignal_demo_export_us.pdf.png" alt="ocsina clinical decision-support report export" loading="lazy" />
-              </figure>
-            </div>
-          </div>
-          <div class="carousel-controls">
-            <button class="carousel-btn" type="button" data-carousel-prev aria-label="Show previous ocsina screenshot">Prev</button>
-            <span class="carousel-status" data-carousel-status aria-live="polite">1 / 3</span>
-            <button class="carousel-btn" type="button" data-carousel-next aria-label="Show next ocsina screenshot">Next</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="card">
-        <p class="project-kicker">Wearable hardware</p>
-        <h3>Magnetic Master Device</h3>
-        <p>
-          Wearable magnetic localization prototype with local tracking. The paper and demo videos are bundled here so they can be reviewed without leaving the page.
-        </p>
-        <div class="tag-row">
-          <span class="tag">Magnetic tracking</span>
-          <span class="tag">Wearable hardware</span>
-          <span class="tag">Prototype</span>
-        </div>
-        <div class="video-grid" aria-label="Magnetic Master local video demos">
-          <figure class="video-panel">
-            <video class="video-frame" controls preload="metadata" playsinline>
-              <source src="media/MMD/prototype.mp4" type="video/mp4" />
-              <a href="media/MMD/prototype.mp4">Open prototype demo video</a>
-            </video>
-            <figcaption>Prototype hardware demonstration.</figcaption>
-          </figure>
-          <figure class="video-panel">
-            <video class="video-frame" controls preload="metadata" playsinline>
-              <source src="media/MMD/Tracking.mp4" type="video/mp4" />
-              <a href="media/MMD/Tracking.mp4">Open tracking demo video</a>
-            </video>
-            <figcaption>Tracking workflow and device response.</figcaption>
-          </figure>
-        </div>
-        <ul class="link-list">
-          <li><a href="media/MMD/Msc_Project_Paper_resume.pdf" target="_blank" rel="noopener noreferrer">Magnetic Master paper (PDF)</a></li>
-          <li><a href="https://www.youtube.com/watch?v=LmG1qyAfd6s" target="_blank" rel="noopener noreferrer">PCB software demo</a></li>
-          <li><a href="https://www.youtube.com/watch?v=z_lddacU8Ew" target="_blank" rel="noopener noreferrer">Hardware demo</a></li>
-          <li><a href="https://www.youtube.com/watch?v=WwBrVTyI6hw" target="_blank" rel="noopener noreferrer">Recorded work process</a></li>
-        </ul>
-      </article>
-
-      <article class="card project-feature">
-        <div class="project-copy">
-          <p class="project-kicker">Simulation research</p>
-          <h3>RL Manipulation Pick-and-Place</h3>
-          <p>
-            Isaac Lab manipulation experiments under privileged-pose corruption. The question is whether policies remain usable when pose channels become unreliable at deployment.
-          </p>
-          <ul class="feature-list">
-            <li>Benchmarks PPO under missing, frozen, noisy, and delayed pose inputs.</li>
-            <li>Compares modality dropout against simply injecting extra sensing signals.</li>
-          </ul>
-          <div class="tag-row">
-            <span class="tag">Isaac Lab</span>
-            <span class="tag">PPO</span>
-            <span class="tag">Robustness</span>
-          </div>
-          <ul class="link-list">
-            <li><a href="paper/ModalityDropout_firstDraft.pdf" target="_blank" rel="noopener noreferrer">Paper (PDF)</a></li>
-            <li><a href="https://github.com/Toby0614/IsaacLab_manipulation" target="_blank" rel="noopener noreferrer">Project repository</a></li>
-          </ul>
-        </div>
-        <div>
-          <a class="media-link" href="media/RL_paper/rl_pick_place.gif" target="_blank" rel="noopener noreferrer" aria-label="Open RL pick and place GIF">
-            <img class="media-image" src="media/RL_paper/rl_pick_place.gif" alt="RL pick and place simulation GIF" />
-          </a>
-          <p class="muted-note" style="margin-top: 8px;">Evaluation environment used in the manipulation study.</p>
-        </div>
-      </article>
-
-      <article class="card">
-        <p class="project-kicker">Systems</p>
-        <h3>ROS2 Perception Pipeline</h3>
-        <p>
-          Reusable ROS2 perception and integration framework for simulation-first robotics. Connects Isaac Sim and ROS2 so sensing, message transport, and downstream task logic sit in one research-ready stack.
-        </p>
-        <div class="tag-row">
-          <span class="tag">ROS2</span>
-          <span class="tag">Perception</span>
-          <span class="tag">Isaac Sim</span>
-        </div>
-        <ul class="link-list">
-          <li><a href="https://github.com/Toby0614/isaacsim_ros2_framework" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
-        </ul>
-      </article>
-
-      <article class="card" id="product-design">
-        <p class="project-kicker">Mechanical design</p>
-        <h3>Fusion 360 product renders</h3>
-        <p>Mechanical design studies: custom wheels, manufacturable containers, and assembly details.</p>
-        <div class="carousel" data-carousel>
-          <div class="carousel-track-wrap">
-            <div class="carousel-track">
-              <figure class="carousel-slide">
-                <img src="media/fusion_360/custom_wheels.png" alt="Fusion 360 custom wheels render" loading="lazy" />
-              </figure>
-              <figure class="carousel-slide">
-                <img src="media/fusion_360/container_holes.png" alt="Fusion 360 drilled container render" loading="lazy" />
-              </figure>
-            </div>
-          </div>
-          <div class="carousel-controls">
-            <button class="carousel-btn" type="button" data-carousel-prev aria-label="Show previous Fusion 360 render">Prev</button>
-            <span class="carousel-status" data-carousel-status aria-live="polite">1 / 2</span>
-            <button class="carousel-btn" type="button" data-carousel-next aria-label="Show next Fusion 360 render">Next</button>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section id="papers">
-      <div class="section-head">
-        <span class="section-index">04</span>
-        <h2 class="section-title">Papers</h2>
-        <p class="section-note">
-          Manuscripts and technical write-ups. Crosswind and the GR00T N1.6 study are working drafts, not finished papers. For the peer-reviewed LeCal acceptance, see <a href="#publication">Publication</a>.
-        </p>
-      </div>
-
-      <article class="card paper-entry featured" id="paper-crosswind">
-        <p class="project-kicker">Working draft</p>
-        <h3>Crosswind: A Closed-Form Equivariant Navigation Reflex under Bounded Observation Delay</h3>
-        <p class="paper-meta">Tobias Chan · 28 August 2026</p>
-        <div class="tag-row">
-          <span class="tag draft">Draft</span>
-          <span class="tag">Multi-robot control</span>
-          <span class="tag">Observation delay</span>
-          <span class="tag">Safety certificates</span>
-        </div>
-        <p>
-          Pairwise disc robots under sampled double-integrator dynamics, bounded sensing error, and bounded asynchronous observation age — with no communication and no online optimizer. The controller is an explicit equivariant map: goal PD, a radial push, and a left-chiral tangent, with declared age and error tubes subtracted from clearance.
-        </p>
-        <p>
-          On a named transit class, the draft reports Lipschitz delay-on safety and finite-horizon ranking certificates, then a 2×2 comparison against an HOCBF quadratic-program filter. Tubes are the causal safety ingredient; the closed-form law with tubes is the only cell that stands. The manuscript is scoped: it is not a deadlock-free theorem and not a claim that HOCBF is dominated.
-        </p>
-        <ul class="link-list">
-          <li><a href="crosswind/Crosswind.pdf" target="_blank" rel="noopener noreferrer">Download draft (PDF)</a></li>
-        </ul>
-      </article>
-
-      <article class="card paper-entry featured" id="paper-groot">
-        <p class="project-kicker">Working draft</p>
-        <h3>Fine-Tuning GR00T N1.6 for Cross-Embodiment Adaptation: Ablating Backbone Importance in Low-Data Regimes for Small-Arm Manipulation</h3>
-        <p class="paper-meta">Tobias Chan · working draft</p>
-        <div class="tag-row">
-          <span class="tag draft">Draft</span>
-          <span class="tag">GR00T N1.6</span>
-          <span class="tag">Cross-embodiment</span>
-          <span class="tag">VLA</span>
-          <span class="tag">SO-ARM101</span>
-        </div>
-        <p>
-          How a humanoid-scale vision-language-action model adapts to a low-cost 6-DoF arm with dual cameras when data and compute are limited. The study fine-tunes NVIDIA GR00T N1.6 on SO-ARM101 as a new embodiment, using a simulation-first pipeline: human teleoperation of a long-horizon “pick 3 oranges” task, Isaac Lab Mimic augmentation, then LeRobot-format training on a single 24GB GPU.
-        </p>
-        <p>
-          A minimal ablation set isolates which backbone actually matters in that regime: DiT action head only, N1.6-style partial VLM unfreeze, LoRA on the top VLM layers, camera-view ablations (dual / front / wrist), and a cross-embodiment initializer comparison against a single-arm finetuned checkpoint. Evaluations track long-horizon completion, perturbation robustness, and VRAM feasibility. Scoped as a working draft, not a finished paper.
-        </p>
-        <ul class="link-list">
-          <li><a href="paper/GR00T_fine-tune_proposal.pdf" target="_blank" rel="noopener noreferrer">Download draft (PDF)</a></li>
-          <li><a href="https://youtu.be/FH0osPKTs0I" target="_blank" rel="noopener noreferrer">Dataset collection demo</a></li>
-          <li><a href="https://huggingface.co/Toby0614/GR00T_fine-tune_LLMVision_frozen/tree/main" target="_blank" rel="noopener noreferrer">Fine-tuned models</a></li>
-        </ul>
-      </article>
-
-      <article class="card paper-entry" id="paper-lecal">
-        <p class="project-kicker">Accepted conference paper</p>
-        <h3>LeCal: Latency-Aware Dataset Curation and Alignment</h3>
-        <p class="paper-meta">Working draft · accepted for oral presentation at IEEE ICCA 2026</p>
-        <div class="tag-row">
-          <span class="tag accepted">Accepted</span>
-          <span class="tag">Teleoperation data</span>
-          <span class="tag">Latency calibration</span>
-        </div>
-        <p>
-          Post-hoc calibration for LeRobot teleoperation datasets. Estimates action-to-state delay, surfaces confidence diagnostics, and exports alignment artifacts for downstream training.
-        </p>
-        <ul class="link-list">
-          <li><a href="paper/LeCal_firstDraft.pdf" target="_blank" rel="noopener noreferrer">Download draft (PDF)</a></li>
-          <li><a href="https://github.com/Toby0614/LeCal" target="_blank" rel="noopener noreferrer">LeCal GitHub</a></li>
-          <li><a href="https://huggingface.co/datasets/Toby0614/lecal_calibration" target="_blank" rel="noopener noreferrer">Calibration dataset</a></li>
-        </ul>
-      </article>
-
-      <article class="card paper-entry">
-        <p class="project-kicker">Conference draft</p>
-        <h3>Modality Dropout in Privileged-Pose Manipulation</h3>
-        <p class="paper-meta">Conference draft</p>
-        <div class="tag-row">
-          <span class="tag">Reinforcement learning</span>
-          <span class="tag">Privileged pose</span>
-          <span class="tag">Modality dropout</span>
-        </div>
-        <p>
-          Evaluates PPO policies under pose outages and asks whether dropout-aware training preserves manipulation performance when privileged state inputs become unreliable.
-        </p>
-        <ul class="link-list">
-          <li><a href="paper/ModalityDropout_firstDraft.pdf" target="_blank" rel="noopener noreferrer">Download draft (PDF)</a></li>
-          <li><a href="https://github.com/Toby0614/IsaacLab_manipulation" target="_blank" rel="noopener noreferrer">Project repository</a></li>
-        </ul>
-      </article>
-
-      <div class="compact-grid">
-        <article class="card paper-entry">
-          <p class="project-kicker">Hardware prototype paper</p>
-          <h3>Magnetic Master: Wearable Magnetic Localization Device</h3>
-          <p class="paper-meta">Hardware prototype paper</p>
-          <div class="tag-row">
-            <span class="tag">Magnetic tracking</span>
-            <span class="tag">Wearable hardware</span>
-          </div>
-          <p>
-            Wearable magnetic localization master device: sensing layout, tracking workflow, and how the concept was turned into a working prototype.
-          </p>
-          <ul class="link-list">
-            <li><a href="media/MMD/Msc_Project_Paper_resume.pdf" target="_blank" rel="noopener noreferrer">Download paper (PDF)</a></li>
-            <li><a href="#projects">Prototype demos</a></li>
-          </ul>
-        </article>
-
-        <article class="card paper-entry">
-          <p class="project-kicker">Materials study</p>
-          <h3>Reliability-Aware FEM Design of Functionally Graded Plate Metamaterials</h3>
-          <p class="paper-meta">Finite-element materials study</p>
-          <div class="tag-row">
-            <span class="tag">FEM</span>
-            <span class="tag">Metamaterials</span>
-          </div>
-          <p>
-            Finite-element study of functionally graded perforated plate metamaterials: how graded perforation redistributes stress and stiffness, evaluated through a reliability-aware design tradeoff.
-          </p>
-          <ul class="link-list">
-            <li><a href="media/FEM/fem_reliability_aware_design.pdf" target="_blank" rel="noopener noreferrer">Download paper (PDF)</a></li>
-          </ul>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer id="contact">
-    <div class="container">
-      <p><strong>Tobias Chan</strong></p>
-      <p>
-        <a href="mailto:tchan614&#64;umd.edu">tchan614&#64;umd.edu</a>
-      </p>
-    </div>
-  </footer>
-
-  <div class="lightbox" data-lightbox aria-hidden="true">
-    <div class="lightbox-content" role="dialog" aria-modal="true" aria-label="Expanded screenshot viewer">
-      <div class="lightbox-topbar">
-        <span data-lightbox-label>Image preview</span>
-        <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close image preview">Close</button>
-      </div>
-      <div class="lightbox-image-wrap">
-        <img class="lightbox-image" data-lightbox-image src="" alt="" />
-      </div>
-    </div>
+<body id="top">
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="title">
+    <h1>Tobias Chan</h1>
+    <nav aria-label="Main">
+      <a href="#research">Research</a><a href="#projects">Projects</a><a href="#papers">Papers</a><a href="CV.pdf">CV (PDF)</a>
+    </nav>
   </div>
+  <p class="bio">I’m a robotics master’s student at the University of Maryland and a research assistant in the <a href="https://emd.cs.umd.edu/">Embodied Dynamics Laboratory</a>. I build robotic systems and study how to recognize human actions in first-person video.</p>
+  <div class="links"><a href="mailto:tchan614@umd.edu">tchan614@umd.edu</a><a href="https://github.com/ChanYCTobias">GitHub</a></div>
+</header>
+<main id="content">
+  <article class="feature" id="enpm662" aria-labelledby="arm-title">
+    <figure>
+      <video id="arm" aria-label="SO-101 arm lifts a sensor block from the conveyor, tilts it and releases it into a hopper" controls playsinline preload="metadata" poster="media/enpm662/cover.jpg" width="1280" height="720" src="media/enpm662/demo.mp4">
+        <a href="media/enpm662/demo.mp4">Download the hardware demonstration</a>
+      </video>
+      <figcaption class="chapters" aria-label="Video chapters">
+        <button type="button" data-time="0"><span>0:00</span> Feed</button>
+        <button type="button" data-time="25"><span>0:25</span> Grasp</button>
+        <button type="button" data-time="40"><span>0:40</span> Tilt</button>
+        <button type="button" data-time="62"><span>1:02</span> Release</button>
+      </figcaption>
+    </figure>
+    <div>
+      <p class="context"><strong>Team lead</strong> · ENPM662 · December 2026</p>
+      <h2 id="arm-title">Grasp verification with an SO-101 arm</h2>
+      <p>I led our three-person team from simulation to a working pick-and-place system. I designed and 3D-printed the conveyor and sensor block, integrated the arm and motor controller, and wrote the Python control software.</p>
+      <p>To check whether the arm still held the block, I programmed a wrist motion and measured the block’s tilt with a micro:bit. In two trials, the tilt varied by 11.1° with a firm grasp and 1.3° after a slip.</p>
+      <p class="small">With Austin Crawley and Ashleigh Rusnock</p>
+      <div class="links"><a href="media/enpm662/demo.mp4">Full video (1:18)</a><a href="media/enpm662/grasp-comparison.png">Compare sensor traces</a></div>
+    </div>
+  </article>
 
-  <script>
-    (function setupCarousels() {
-      const lightbox = document.querySelector("[data-lightbox]");
-      const lightboxImage = lightbox ? lightbox.querySelector("[data-lightbox-image]") : null;
-      const lightboxLabel = lightbox ? lightbox.querySelector("[data-lightbox-label]") : null;
-      const lightboxClose = lightbox ? lightbox.querySelector("[data-lightbox-close]") : null;
+  <section id="research" aria-labelledby="research-title">
+    <h2 id="research-title">Research</h2>
+    <div class="list">
+      <article id="cophy-nat">
+        <h3>Embodied Dynamics Laboratory</h3>
+        <p class="small">Research Assistant · University of Maryland, College Park · 2026–present</p>
+        <p>I train vision-language models to recognize the steps people take while making toast or coffee. For the Naturalistic Action Test, we use first-person video and eye tracking to identify steps that someone skips, repeats or performs out of order.</p>
+        <p>I fine-tune models with LoRA on EgoPER. My goal is to run inference in real time. I adapted the pipeline so that 9B and 27B models can evaluate the same clips without repeating the segmentation step.</p>
+        <div class="links"><a href="https://emd.cs.umd.edu/">Lab website</a></div>
+      </article>
+      <article id="publication">
+        <h3>LeCal</h3>
+        <p class="small">IEEE International Conference on Control and Automation · 2026</p>
+        <p>Robot commands and sensor readings often arrive at different times. I built a Python tool that estimates that delay and realigns teleoperation data for training. I evaluated it on 72 SO-101 calibration episodes and 388 episodes from eight public LeRobot datasets.</p>
+        <div class="links"><a href="https://ieeexplore.ieee.org/abstract/document/11618027/">IEEE Xplore</a><a href="https://github.com/ChanYCTobias/LeCal">Code</a><a href="https://huggingface.co/datasets/Toby0614/lecal_calibration">Calibration data</a></div>
+      </article>
+      <article class="pair" id="colonnavi">
+        <div>
+          <h3>ColonNavi</h3>
+          <p class="small">Ongoing collaboration · The Chinese University of Hong Kong</p>
+          <p>We’re developing navigation software for a magnetic capsule endoscope. It tracks the forward lumen and compares camera motion with magnet commands to detect stalls. The video shows tracking on recorded phantom footage. Closed-loop testing is still pending.</p>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" poster="media/colon/lumen_follow_demo.jpg" src="media/colon/lumen_follow_demo.mp4" aria-label="Colon phantom tracking demonstration"></video>
+          <figcaption><a href="media/colon/lumen_follow_demo.mp4">Lumen tracking on phantom footage</a></figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
 
-      const openLightbox = (src, alt) => {
-        if (!lightbox || !lightboxImage) return;
-        lightboxImage.src = src;
-        lightboxImage.alt = alt || "Expanded screenshot";
-        if (lightboxLabel) {
-          lightboxLabel.textContent = alt || "Image preview";
-        }
-        lightbox.classList.add("is-open");
-        lightbox.setAttribute("aria-hidden", "false");
-      };
+  <section id="projects" aria-labelledby="project-title">
+    <h2 id="project-title">Projects</h2>
+    <div class="list">
+      <article id="magnetic-master">
+        <h3>Magnetic Master Device</h3>
+        <p>I built a Bluetooth wearable with flex sensors and a magnetic tracking system. The prototype maps hand motion to a simulated magnetic interaction.</p>
+        <div class="double">
+          <figure><video controls playsinline preload="none" poster="media/MMD/prototype.jpg" src="media/MMD/prototype.mp4" aria-label="Wearable device prototype"></video><figcaption>Wearable prototype</figcaption></figure>
+          <figure><video controls playsinline preload="none" poster="media/MMD/Tracking.jpg" src="media/MMD/Tracking.mp4" aria-label="Magnetic tracking experiment"></video><figcaption>Tracking experiment</figcaption></figure>
+        </div>
+        <div class="links"><a href="media/MMD/Msc_Project_Paper_resume.pdf">Project paper</a><a href="https://www.youtube.com/watch?v=LmG1qyAfd6s">PCB software</a><a href="https://www.youtube.com/watch?v=z_lddacU8Ew">Hardware</a><a href="https://www.youtube.com/watch?v=WwBrVTyI6hw">Build process</a></div>
+      </article>
+      <article class="pair" id="manipulation">
+        <div>
+          <h3>Robotic manipulation with unreliable pose estimates</h3>
+          <p>I trained four pick-and-place policies in Isaac Lab and evaluated each under missing, delayed, frozen and noisy inputs. Training with mixed pose dropout produced the best robustness across all four conditions.</p>
+          <div class="links"><a href="paper/ModalityDropout_firstDraft.pdf">Draft paper</a><a href="https://github.com/ChanYCTobias/IsaacLab_manipulation">Code</a></div>
+        </div>
+        <a href="media/RL_paper/rl_pick_place.gif"><img src="media/RL_paper/rl_pick_place.gif" loading="lazy" alt="Franka robot practicing pick-and-place in Isaac Lab"></a>
+      </article>
+      <article id="ros2">
+        <h3>ROS 2 perception pipeline</h3>
+        <p>This workspace connects Isaac Sim and ROS 2. It runs object detection, segmentation and 6D pose estimation with RT-DETR and FoundationPose, then displays the results in RViz.</p>
+        <div class="links"><a href="https://github.com/ChanYCTobias/isaacsim_ros2_framework">Code</a></div>
+      </article>
+      <article id="ocsina">
+        <h3>ocsina</h3>
+        <p>A research prototype for reviewing retinal OCT scans. It reads Spectralis and Cirrus DICOM files, compares biomarkers between eyes and across visits, and exports reports for review. It is for research use only.</p>
+        <div class="links"><a href="https://ocsina.com">Live demo</a></div>
+        <div class="screens">
+          <a href="media/Ocsina/website_demo1.png"><img src="media/Ocsina/website_demo1.png" loading="lazy" alt="View OCT upload screen"></a>
+          <a href="media/Ocsina/website_demo2.png"><img src="media/Ocsina/website_demo2.png" loading="lazy" alt="View export screen"></a>
+          <a href="media/Ocsina/retinasignal_demo_export_us.pdf.png"><img src="media/Ocsina/retinasignal_demo_export_us.pdf.png" loading="lazy" alt="View sample research report"></a>
+        </div>
+      </article>
+      <article id="product-design">
+        <h3>Fusion 360 mechanical design</h3>
+        <div class="double">
+          <a href="media/fusion_360/custom_wheels.png"><img loading="lazy" src="media/fusion_360/custom_wheels.png" alt="Custom wheel designs"></a>
+          <a href="media/fusion_360/container_holes.png"><img loading="lazy" src="media/fusion_360/container_holes.png" alt="Drilled container model"></a>
+        </div>
+      </article>
+    </div>
+  </section>
 
-      const closeLightbox = () => {
-        if (!lightbox || !lightboxImage) return;
-        lightbox.classList.remove("is-open");
-        lightbox.setAttribute("aria-hidden", "true");
-        lightboxImage.src = "";
-      };
-
-      if (lightbox) {
-        lightbox.addEventListener("click", (event) => {
-          const clickedClose = event.target.closest("[data-lightbox-close]");
-          if (clickedClose || event.target === lightbox) {
-            closeLightbox();
-          }
-        });
-      }
-
-      if (lightboxClose) {
-        lightboxClose.addEventListener("click", closeLightbox);
-      }
-
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-          closeLightbox();
-        }
-      });
-
-      const carousels = document.querySelectorAll("[data-carousel]");
-
-      carousels.forEach((carousel) => {
-        const track = carousel.querySelector(".carousel-track");
-        const slides = Array.from(carousel.querySelectorAll(".carousel-slide"));
-        const prevBtn = carousel.querySelector("[data-carousel-prev]");
-        const nextBtn = carousel.querySelector("[data-carousel-next]");
-        const status = carousel.querySelector("[data-carousel-status]");
-        const images = Array.from(carousel.querySelectorAll(".carousel-slide img"));
-        const total = slides.length;
-        let index = 0;
-
-        const render = () => {
-          track.style.transform = "translateX(" + (-index * 100) + "%)";
-          if (status) {
-            status.textContent = (index + 1) + " / " + total;
-          }
-        };
-
-        const next = () => {
-          index = (index + 1) % total;
-          render();
-        };
-
-        const prev = () => {
-          index = (index - 1 + total) % total;
-          render();
-        };
-
-        prevBtn.addEventListener("click", () => {
-          prev();
-        });
-
-        nextBtn.addEventListener("click", () => {
-          next();
-        });
-
-        images.forEach((image) => {
-          image.addEventListener("click", () => {
-            openLightbox(image.src, image.alt);
-          });
-        });
-
-        render();
-      });
-    })();
-  </script>
+  <section class="papers" id="papers" aria-labelledby="papers-title">
+    <h2 id="papers-title">Papers</h2>
+    <div class="list">
+      <article id="paper-lecal">
+        <h3>LeCal: Latency-Aware Curation and Alignment for LeRobot Teleoperation Datasets</h3>
+        <p class="small">Tobias Y.-C. Chan · <a href="https://www.ieeeicca.org/">IEEE ICCA 2026</a> · Oral presentation</p>
+        <div class="links"><a href="https://doi.org/10.1109/ICCA69928.2026.11618027">Published paper</a><a href="paper/LeCal_firstDraft.pdf">Early draft</a><a href="https://github.com/ChanYCTobias/LeCal">Code</a><a href="https://huggingface.co/datasets/Toby0614/lecal_calibration">Data</a></div>
+      </article>
+      <article id="paper-dropout">
+        <h3>Modality Dropout in Privileged-Pose Robotic Manipulation Policies</h3>
+        <div class="links"><a href="paper/ModalityDropout_firstDraft.pdf">Conference draft</a><a href="https://github.com/ChanYCTobias/IsaacLab_manipulation">Code</a></div>
+      </article>
+      <article id="paper-crosswind">
+        <h3>A Closed-Form Equivariant Navigation Reflex under Bounded Observation Delay</h3>
+        <div class="links"><a href="crosswind/Crosswind.pdf">Working draft</a></div>
+      </article>
+      <article id="paper-groot">
+        <h3>Fine-Tuning GR00T N1.6 for Cross-Embodiment Adaptation</h3>
+        <div class="links"><a href="paper/GR00T_fine-tune_proposal.pdf">Working draft</a><a href="https://youtu.be/FH0osPKTs0I">Data collection demo</a><a href="https://huggingface.co/Toby0614/GR00T_fine-tune_LLMVision_frozen/tree/main">Models</a></div>
+      </article>
+      <article>
+        <h3>Magnetic Master: Wearable Magnetic Localization Device</h3>
+        <div class="links"><a href="media/MMD/Msc_Project_Paper_resume.pdf">Technical paper</a><a href="#magnetic-master">Prototype videos</a></div>
+      </article>
+      <article>
+        <h3>Reliability-Aware FEM Design of Functionally Graded Plate Metamaterials</h3>
+        <div class="links"><a href="media/FEM/fem_reliability_aware_design.pdf">Technical paper</a></div>
+      </article>
+    </div>
+  </section>
+</main>
+<footer id="contact"><span>Tobias Yin-Ching Chan</span><a href="mailto:tchan614@umd.edu">tchan614@umd.edu</a><a href="#top">Back to top</a></footer>
+<script>
+const arm = document.getElementById('arm');
+for (const jump of document.querySelectorAll('[data-time]')) {
+  jump.addEventListener('click', () => {
+    arm.currentTime = Number(jump.dataset.time);
+    arm.play().catch(() => { arm.controls = true; });
+  });
+}
+</script>
 </body>
 </html>
